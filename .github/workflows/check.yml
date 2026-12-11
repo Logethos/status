@@ -1,0 +1,50 @@
+name: Check services
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe every service
+        run: python3 scripts/check.py
+      - name: Open or close incidents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for id in $(python3 -c "import json;print(' '.join(s['id'] for s in json.load(open('site/status.json'))['services']))"); do
+            up=$(python3 -c "import json,sys;print([s for s in json.load(open('site/status.json'))['services'] if s['id']=='$id'][0]['up'])")
+            name=$(python3 -c "import json;print([s for s in json.load(open('site/status.json'))['services'] if s['id']=='$id'][0]['name'])")
+            open=$(gh issue list --label incident --label "$id" --state open --json number --jq '.[0].number // empty')
+            if [ "$up" = "False" ] && [ -z "$open" ]; then
+              gh label create incident --color d73a4a 2>/dev/null || true
+              gh label create "$id" --color ededed 2>/dev/null || true
+              gh issue create --title "$name is down" --label incident --label "$id" \
+                --body "Detected at $(date -u +%FT%TZ) by the automatic check. This issue closes itself when the service answers again."
+            elif [ "$up" = "True" ] && [ -n "$open" ]; then
+              gh issue close "$open" --comment "Recovered at $(date -u +%FT%TZ)."
+            fi
+          done
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

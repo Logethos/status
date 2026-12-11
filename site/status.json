@@ -1,0 +1,42 @@
+{
+  "checked_at": "2026-12-11T17:45:46+00:00",
+  "services": [
+    {
+      "id": "website",
+      "name": "Website (logethos.com)",
+      "up": true,
+      "ms": 293
+    },
+    {
+      "id": "accounts",
+      "name": "Sign-in and billing (accounts.logethos.com)",
+      "up": true,
+      "ms": 585
+    },
+    {
+      "id": "evigate-app",
+      "name": "Evigate app",
+      "up": true,
+      "ms": 786
+    },
+    {
+      "id": "evigate-api",
+      "name": "Evigate API",
+      "up": true,
+      "ms": 158
+    },
+    {
+      "id": "auditly-app",
+      "name": "Auditly app",
+      "up": true,
+      "ms": 201
+    },
+    {
+      "id": "auditly-api",
+      "name": "Auditly API",
+      "up": true,
+      "ms": 318
+    }
+  ],
+  "down": []
+}
