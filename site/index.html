@@ -103,7 +103,9 @@
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 fetch("status.json", { cache: "no-store" }).then((r) => r.json()).then((d) => {
-  document.getElementById("checked").textContent = "Last check: " + when(d.checked_at) + ".";
+  const stale = Date.now() - new Date(d.checked_at).getTime() > 30 * 60 * 1000;
+  document.getElementById("checked").textContent = "Last check: " + when(d.checked_at) + "." +
+    (stale ? " Checks are running late, so this may be out of date." : "");
   const b = document.getElementById("banner");
   if (d.down.length === 0) { b.textContent = "All systems operational"; b.className = "banner ok"; }
   else { b.textContent = d.down.length + " service" + (d.down.length > 1 ? "s" : "") + " not responding"; b.className = "banner bad"; }
