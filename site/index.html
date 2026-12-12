@@ -2,50 +2,121 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Logethos status</title>
+<title>Service status | Logethos</title>
 <meta name="description" content="Live status of Logethos services: the website, Evigate and Auditly.">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
 <style>
-  :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --ok:#16a34a; --bad:#dc2626; --bg:#f8fafc; }
-  @media (prefers-color-scheme: dark) { :root { --ink:#e2e8f0; --muted:#94a3b8; --line:#1e293b; --bg:#0b1220; } }
-  body { margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink); background:var(--bg); }
-  main { max-width:760px; margin:0 auto; padding:48px 20px; }
-  h1 { font-size:1.6rem; margin:0 0 4px; } .muted { color:var(--muted); font-size:.9rem; }
-  .banner { margin:24px 0; padding:16px 18px; border-radius:10px; font-weight:600; color:#fff; }
-  .row { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--line); }
-  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:10px; }
-  h2 { font-size:1.1rem; margin:36px 0 8px; } a { color:inherit; }
-  .inc { padding:10px 0; border-bottom:1px solid var(--line); }
+  /* logethos.com design tokens (assets/css/tokens.css), self-contained so this page still looks
+     right when logethos.com is down. */
+  @font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("fonts/newsreader-variable.woff2") format("woff2"); }
+  @font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 300 800; font-display: swap; src: url("fonts/hanken-grotesk-variable.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/plexmono-400.woff2") format("woff2"); }
+  :root {
+    color-scheme: light;
+    --font-display: "Newsreader", "Iowan Old Style", serif;
+    --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
+    --surface-0: #f6f5f1; --surface-1: #ffffff; --surface-2: #eeede7;
+    --border: #e1e3da; --border-strong: #c9ccc0;
+    --text-primary: #23291f; --text-secondary: #4f5648; --text-tertiary: #6f7566;
+    --accent: #2f6b4f; --link: #2f6b4f; --link-hover: #275c43;
+    --ok: #2f6b4f; --ok-soft: rgba(47, 107, 79, 0.10);
+    --bad: #be4a3e; --bad-soft: rgba(190, 74, 62, 0.10);
+    --muted-soft: rgba(111, 117, 102, 0.12);
+    --shadow-card: 0 1px 2px rgba(20, 24, 20, 0.06), 0 1px 3px rgba(20, 24, 20, 0.05);
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-0: #141815; --surface-1: #1b201c; --surface-2: #222823;
+      --border: #282d26; --border-strong: #3a4237;
+      --text-primary: #e8ece4; --text-secondary: #a9b09d; --text-tertiary: #8b927f;
+      --accent: #55a97c; --link: #6bbb90; --link-hover: #8acba6;
+      --ok: #55a97c; --ok-soft: rgba(85, 169, 124, 0.14);
+      --bad: #e86b5e; --bad-soft: rgba(232, 107, 94, 0.14);
+      --muted-soft: rgba(139, 146, 127, 0.16);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 1rem/1.6 var(--font-body); color: var(--text-primary); background: var(--surface-0); -webkit-font-smoothing: antialiased; }
+  a { color: var(--link); text-underline-offset: 3px; } a:hover { color: var(--link-hover); }
+  .top { border-bottom: 1px solid var(--border); background: var(--surface-0); }
+  .top__inner, main, footer { max-width: 760px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+  .top__inner { height: 72px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--text-primary); text-decoration: none; }
+  .logo svg { width: 40px; height: 26px; }
+  .logo span { font-family: var(--font-display); font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; }
+  .top a.site { font-size: 0.875rem; color: var(--text-secondary); text-decoration: none; }
+  .top a.site:hover { color: var(--text-primary); }
+  main { padding-top: 48px; padding-bottom: 32px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary); margin: 0 0 8px; }
+  h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 4vw, 2.5rem); line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 8px; }
+  h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.375rem; letter-spacing: -0.01em; margin: 40px 0 12px; }
+  .sub { color: var(--text-secondary); margin: 0; font-size: 0.95rem; }
+  .banner { display: flex; align-items: center; gap: 12px; margin: 28px 0 20px; padding: 16px 20px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--muted-soft); font-weight: 600; }
+  .banner.ok { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+  .banner.bad { background: var(--bad-soft); border-color: transparent; color: var(--bad); }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); overflow: hidden; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--border); }
+  .row:first-child { border-top: 0; }
+  .row__name { display: flex; align-items: center; gap: 12px; font-weight: 500; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--text-tertiary); }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
+  .dot.bad { background: var(--bad); box-shadow: 0 0 0 4px var(--bad-soft); }
+  .state { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-secondary); white-space: nowrap; }
+  .state.bad { color: var(--bad); }
+  .inc { padding: 14px 20px; border-top: 1px solid var(--border); }
+  .inc:first-child { border-top: 0; }
+  .inc strong { font-weight: 600; }
+  .meta { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-tertiary); margin-top: 2px; }
+  .empty { padding: 14px 20px; color: var(--text-secondary); }
+  footer { padding-top: 8px; padding-bottom: 48px; color: var(--text-secondary); font-size: 0.875rem; }
 </style>
 </head>
 <body>
+<header class="top">
+  <div class="top__inner">
+    <a class="logo" href="https://logethos.com/" aria-label="Logethos home">
+      <svg viewBox="0 0 536 345" aria-hidden="true"><use href="img/logo-mark.svg#mark" width="536" height="345"/></svg><span>Logethos</span>
+    </a>
+    <a class="site" href="https://logethos.com/">logethos.com →</a>
+  </div>
+</header>
 <main>
-  <h1>Logethos status</h1>
-  <div class="muted">Checked automatically every 10 minutes. <span id="checked"></span></div>
-  <div id="banner" class="banner" style="background:#64748b">Loading…</div>
-  <div id="services"></div>
+  <p class="eyebrow">Service status</p>
+  <h1>Is Logethos working?</h1>
+  <p class="sub">Every service is checked automatically. <span id="checked"></span></p>
+  <div id="banner" class="banner" role="status">Loading…</div>
+  <div id="services" class="card"></div>
   <h2>Recent incidents</h2>
-  <div id="incidents" class="muted">Loading…</div>
-  <p class="muted" style="margin-top:36px">Something not working for you? Email <a href="mailto:support@logethos.com">support@logethos.com</a>. Security issues: <a href="https://logethos.com/policies/responsible-disclosure/">responsible disclosure</a>.</p>
+  <div id="incidents" class="card"><div class="empty">Loading…</div></div>
 </main>
+<footer>
+  Something not working for you? Email <a href="mailto:support@logethos.com">support@logethos.com</a>.
+  Security issues: <a href="https://logethos.com/policies/responsible-disclosure/">responsible disclosure</a>.
+</footer>
 <script>
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 fetch("status.json", { cache: "no-store" }).then((r) => r.json()).then((d) => {
-  document.getElementById("checked").textContent = "Last check: " + new Date(d.checked_at).toLocaleString() + ".";
+  document.getElementById("checked").textContent = "Last check: " + when(d.checked_at) + ".";
   const b = document.getElementById("banner");
-  if (d.down.length === 0) { b.textContent = "All systems operational"; b.style.background = "var(--ok)"; }
-  else { b.textContent = d.down.length + " service" + (d.down.length > 1 ? "s" : "") + " not responding"; b.style.background = "var(--bad)"; }
+  if (d.down.length === 0) { b.textContent = "All systems operational"; b.className = "banner ok"; }
+  else { b.textContent = d.down.length + " service" + (d.down.length > 1 ? "s" : "") + " not responding"; b.className = "banner bad"; }
   document.getElementById("services").innerHTML = d.services.map((s) =>
-    `<div class="row"><div><span class="dot" style="background:var(--${s.up ? "ok" : "bad"})"></span>${esc(s.name)}</div>` +
-    `<div class="muted">${s.up ? "Operational" : "Not responding"}</div></div>`).join("");
-}).catch(() => { document.getElementById("banner").textContent = "Status unavailable"; });
+    `<div class="row"><div class="row__name"><span class="dot ${s.up ? "ok" : "bad"}"></span>${esc(s.name)}</div>` +
+    `<div class="state ${s.up ? "" : "bad"}">${s.up ? "Operational" : "Not responding"}</div></div>`).join("");
+}).catch(() => { const b = document.getElementById("banner"); b.textContent = "Status unavailable right now"; });
 fetch("https://api.github.com/repos/Logethos/status/issues?labels=incident&state=all&per_page=10")
   .then((r) => r.json()).then((items) => {
     const el = document.getElementById("incidents");
-    if (!Array.isArray(items) || items.length === 0) { el.textContent = "No incidents recorded."; return; }
-    el.classList.remove("muted");
-    el.innerHTML = items.map((i) => `<div class="inc"><strong>${esc(i.title)}</strong><div class="muted">` +
-      `${new Date(i.created_at).toLocaleString()} · ${i.state === "closed" ? "Resolved " + new Date(i.closed_at).toLocaleString() : "Ongoing"}</div></div>`).join("");
-  }).catch(() => { document.getElementById("incidents").textContent = "Couldn't load incidents."; });
+    if (!Array.isArray(items) || items.length === 0) { el.innerHTML = '<div class="empty">No incidents recorded.</div>'; return; }
+    el.innerHTML = items.map((i) => `<div class="inc"><strong>${esc(i.title)}</strong><div class="meta">` +
+      `${when(i.created_at)} · ${i.state === "closed" ? "Resolved " + when(i.closed_at) : "Ongoing"}</div></div>`).join("");
+  }).catch(() => { document.getElementById("incidents").innerHTML = '<div class="empty">Couldn\'t load incidents.</div>'; });
 </script>
 </body>
 </html>
