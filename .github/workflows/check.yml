@@ -2,7 +2,7 @@ name: Check services
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "3,13,23,33,43,53 * * * *"   # off the busy :00 slot, which GitHub often delays or skips
   workflow_dispatch:
 
 permissions:
